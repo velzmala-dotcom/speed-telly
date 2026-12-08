@@ -25,6 +25,15 @@ Use the release JAR for your loader. Replace the previous Speed Telly JAR in tha
 
 Open **Offsets** in the mod menu to load Side or Center, adjust speeds and flats, or export a `.telly` preset for a friend on either loader. The landing target runs from **270 to 570** and starts at **570**. Center is the default for new profiles. Saved Side presets keep their selection. Both tabs edit the same target. The number measures thousandths of a block in the direction of travel relative to the end of the support block. A sprinting run-up can bring the first 4BF closer to the target. The exact landing depends on your takeoff.
 
+## Unofficial ports
+
+These two were ported from the sources above and are not official DanielAtias releases. GitHub Actions builds them (workflow **Build ports**, see the run's artifacts).
+
+| Game | Needs | Source |
+| --- | --- | --- |
+| Minecraft 1.16.5 Fabric | Fabric Loader 0.15+, Fabric API, Java 17 | [fabric-1.16.5](fabric-1.16.5/README.md) |
+| Minecraft 1.12.2 Forge | Forge 14.23.5.2847+, Java 8 | [forge-1.12.2](forge-1.12.2/README.md) |
+
 ## Controls
 
 The default main key is **B**. **Right Shift** opens Speed Telly settings. Hold **V** during speeds to keep Space down on both five-block buildup jumps and six-block gain jumps. The opening flat and chained flats use the normal Space tap. Use Minecraft’s Controls screen to rebind the gameplay keys.
