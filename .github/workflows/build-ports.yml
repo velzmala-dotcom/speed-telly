@@ -29,7 +29,12 @@ jobs:
         run: |
           chmod +x gradlew 2>/dev/null || true
           xvfb-run -a -s "-screen 0 1280x720x24" timeout 900 java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain runClient ${{ matrix.args }} --no-daemon --stacktrace > run.log 2>&1 || true
-          msg=$(grep -E -A6 'SMOKE|Exception|Error|error:|went wrong|Mixin apply|Caused by' run.log | grep -vE 'narrator|flite|OpenAL|SoundSystem' | head -c 12000; echo ----TAIL----; tr "\r" "\n" < run.log | grep -v "^\.\.\." | grep -vE "IOException|resources\.download" | sed -n "/Task :compileJava/,\$p" | cut -c1-200 | tail -n 120)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::notice title=run log::$msg"
+          python3 - <<'PY'
+          import re
+          lines=[re.sub(r'\x1b\[[0-9;]*m','',l)[:220] for l in open('run.log',errors='replace').read().replace('\r','\n').split('\n')]
+          key=[l for l in lines if re.search(r'SMOKE|Exception|Caused by|sprintbridge|FATAL|Description:|went wrong|BUILD ',l) and not re.search(r'IOException|resources\.download|Realms',l)]
+          text='\n'.join(key[:60])+'\n----TAIL----\n'+'\n'.join(lines[-40:])
+          for i,level in zip(range(0,len(text),3800),['notice']*10+['warning']*10):
+              print('::%s title=run log %02d::%s'%(level,i//3800,text[i:i+3800].replace('%','%25').replace('\n','%0A')))
+          PY
           grep -q 'SMOKE done' run.log
