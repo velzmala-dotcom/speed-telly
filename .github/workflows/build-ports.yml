@@ -1,63 +1,34 @@
-name: Build ports
+name: Smoke test
 on:
   push:
-    branches: ['tambah-versi', 'main']
-  workflow_dispatch:
+    branches: ['tes-sementara']
 jobs:
-  forge-1_12_2:
-    name: forge-1.12.2
-    runs-on: ubuntu-latest
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: fabric-1.16.5
+            java: '21'
+          - dir: forge-1.12.2
+            java: '8'
+    name: smoke-${{ matrix.dir }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
-      - name: Build
-        working-directory: forge-1.12.2
+          java-version: ${{ matrix.java }}
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri x11-xserver-utils
+      - run: python3 ci-smoke/patch.py
+      - name: Run client
+        working-directory: ${{ matrix.dir }}
         run: |
-          set -o pipefail
-          java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain build --no-daemon --stacktrace 2>&1 | tee build.log
-      - name: Report errors
-        if: failure()
-        working-directory: forge-1.12.2
-        run: |
-          msg=$(grep -E -A3 'error:|What went wrong|Caused by' build.log | head -c 60000)
+          chmod +x gradlew 2>/dev/null || true
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 900 java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain runClient --no-daemon --stacktrace > run.log 2>&1 || true
+          msg=$(grep -E -A6 'SMOKE|Exception|Error|error:|went wrong|Mixin apply|Caused by' run.log | grep -vE 'narrator|flite|OpenAL|SoundSystem' | head -c 50000)
           msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::error title=build log::$msg"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: speed-telly-forge-1.12.2
-          path: forge-1.12.2/build/libs/*.jar
-  fabric-1_16_5:
-    name: fabric-1.16.5
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Build
-        working-directory: fabric-1.16.5
-        run: |
-          set -o pipefail
-          chmod +x gradlew
-          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
-      - name: Report errors
-        if: failure()
-        working-directory: fabric-1.16.5
-        run: |
-          msg=$(grep -E -A3 'error:|What went wrong|Caused by' build.log | head -c 60000)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::error title=build log::$msg"
-      - name: Report warnings
-        working-directory: fabric-1.16.5
-        run: |
-          msg=$(grep -iE -A2 'warning:|mixin|obfuscation|BUILD' build.log | head -c 20000)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::notice title=build log::$msg"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: speed-telly-fabric-1.16.5
-          path: fabric-1.16.5/build/libs/*.jar
+          echo "::notice title=run log::$msg"
+          grep -q 'SMOKE done' run.log
