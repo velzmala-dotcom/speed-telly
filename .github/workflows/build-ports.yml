@@ -29,7 +29,7 @@ jobs:
         run: |
           chmod +x gradlew 2>/dev/null || true
           xvfb-run -a -s "-screen 0 1280x720x24" timeout 900 java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain runClient ${{ matrix.args }} --no-daemon --stacktrace > run.log 2>&1 || true
-          msg=$(grep -E -A6 'SMOKE|Exception|Error|error:|went wrong|Mixin apply|Caused by' run.log | grep -vE 'narrator|flite|OpenAL|SoundSystem' | head -c 25000; echo ----TAIL----; tail -c 20000 run.log)
+          msg=$(grep -E -A6 'SMOKE|Exception|Error|error:|went wrong|Mixin apply|Caused by' run.log | grep -vE 'narrator|flite|OpenAL|SoundSystem' | head -c 12000; echo ----TAIL----; grep -v "^\.\.\." run.log | tail -c 12000)
           msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
           echo "::notice title=run log::$msg"
           grep -q 'SMOKE done' run.log
