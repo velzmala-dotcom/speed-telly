@@ -47,5 +47,6 @@ final class OffsetScreen extends Screen implements OffsetLayout.View {
         MenuArt.centered(m,textRenderer,textRenderer.trimToWidth(editor.status,w),width/2,y+9*step+3,0xdddddd);
         super.render(m,mx,my,dt);
     }
+    @Override public void close() { onClose(); }
     @Override public void onClose() { client.openScreen(parent); }
 }

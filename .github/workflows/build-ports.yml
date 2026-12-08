@@ -51,6 +51,12 @@ jobs:
           msg=$(grep -E -A3 'error:|What went wrong|Caused by' build.log | head -c 60000)
           msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
           echo "::error title=build log::$msg"
+      - name: Report warnings
+        working-directory: fabric-1.16.5
+        run: |
+          msg=$(grep -iE -A2 'warning:|mixin|obfuscation|BUILD' build.log | head -c 20000)
+          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
+          echo "::notice title=build log::$msg"
       - uses: actions/upload-artifact@v4
         with:
           name: speed-telly-fabric-1.16.5
