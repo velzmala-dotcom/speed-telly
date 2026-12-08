@@ -85,7 +85,7 @@ record OpeningLedge(BlockPos ledge, Direction outward) {
         float friction = floor.getSlipperiness();
         double speed = player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
         double groundInput = .98 * speed * .21600002 / (friction * friction * friction);
-        double rise = player.getAttributeValue(EntityAttributes.JUMP_STRENGTH)
+        double rise = 0.42f
                 * floor.getJumpVelocityMultiplier() + Compat.jumpBoost(player);
         boolean lowerSlab = bottomSlab(world, ledge) && player.getY() > ledge.getY() + .99;
         boolean levelRunway = !partial(world, player, ledge) && Math.abs(player.getY() - ledge.getY() - 1) < .001;
@@ -311,7 +311,7 @@ record OpeningLedge(BlockPos ledge, Direction outward) {
     }
 
     private static LandingSight sightAt(ClientWorld world, ClientPlayerEntity player, Vec3d forward, Vec3d feet, double ahead, int ticks) {
-        var footing = new Surface(BlockPos.ofFloored(feet.x, feet.y - .001, feet.z), feet.y);
+        var footing = new Surface(new BlockPos(feet.x, feet.y - .001, feet.z), feet.y);
         Vec3d sight = feet.add(forward.multiply(ahead));
         Surface nearby = supportAt(world, player, sight, footing);
         double height = nearby == null ? footing.height() : nearby.height();
@@ -321,8 +321,8 @@ record OpeningLedge(BlockPos ledge, Direction outward) {
 
     static boolean runwayContinues(ClientWorld world, ClientPlayerEntity player, Surface footing, Vec3d rear, float laneYaw) {
         if (supportAt(world, player, rear, footing) != null) return true;
-        Direction lane = Direction.fromHorizontalDegrees(laneYaw);
-        if (Math.abs(MathHelper.wrapDegrees(laneYaw - lane.getPositiveHorizontalDegrees())) > 0.01f) return false;
+        Direction lane = Direction.fromRotation(laneYaw);
+        if (Math.abs(MathHelper.wrapDegrees(laneYaw - lane.asRotation())) > 0.01f) return false;
         // The center of the feet can overhang the side while the player is still
         // standing on the runway. Check the supported strip at the same forward distance.
         BlockPos block = footing.block();
@@ -340,7 +340,7 @@ record OpeningLedge(BlockPos ledge, Direction outward) {
     }
 
     private static Surface supportAt(ClientWorld world, ClientPlayerEntity player, Vec3d sample, Surface from, double maxDrop) {
-        BlockPos cell = BlockPos.ofFloored(sample.x, from.block().getY(), sample.z);
+        BlockPos cell = new BlockPos(sample.x, from.block().getY(), sample.z);
         Surface best = null;
         for (int dy = -1; dy <= 1; dy++) {
             BlockPos candidate = cell.up(dy);

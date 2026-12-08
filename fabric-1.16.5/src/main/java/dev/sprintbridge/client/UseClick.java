@@ -81,6 +81,12 @@ final class UseClick {
         }
     }
 
+    // The JNA bundled with 1.16.5 does not declare SendMessage.
+    interface Messages extends com.sun.jna.win32.StdCallLibrary {
+        Messages INSTANCE = (Messages) com.sun.jna.Native.loadLibrary("user32", Messages.class);
+        com.sun.jna.platform.win32.WinDef.LRESULT SendMessageW(HWND window, int message, WPARAM w, LPARAM l);
+    }
+
     // Loading the Win32 bindings is confined to this platform's RMB path.
     private static final class Windows {
         private static final int VK_RBUTTON = 2, MK_RBUTTON = 2, WM_RBUTTONDOWN = 0x204, WM_RBUTTONUP = 0x205;
@@ -94,7 +100,7 @@ final class UseClick {
             long position = (((long)client.mouse.getY() & 0xffffL) << 16) | ((long)client.mouse.getX() & 0xffffL);
             // Deliver on the game thread through its own window. GLFW updates the button state
             // and invokes the currently installed callback, including event-based HUD listeners.
-            User32.INSTANCE.SendMessage(hwnd, press ? WM_RBUTTONDOWN : WM_RBUTTONUP,
+            Messages.INSTANCE.SendMessageW(hwnd, press ? WM_RBUTTONDOWN : WM_RBUTTONUP,
                     new WPARAM(press ? MK_RBUTTON : 0), new LPARAM(position));
         }
     }

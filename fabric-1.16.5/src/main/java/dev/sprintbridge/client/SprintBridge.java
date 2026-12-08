@@ -743,7 +743,7 @@ public final class SprintBridge implements ClientModInitializer {
             if (changeBlocks) blockStacks.update(client.player.inventory, clientTick);
             float initialYaw = client.player.yaw;
             Direction lane = client.player.getHorizontalFacing();
-            float laneYaw = near(initialYaw, lane.getPositiveHorizontalDegrees());
+            float laneYaw = near(initialYaw, lane.asRotation());
             float laneAngle = Math.abs(laneYaw - initialYaw);
             // A diagonal sightline can leave a narrow runway or reach a different
             // row on a wide platform. Follow the starting row when it extends forward.
@@ -1340,7 +1340,7 @@ public final class SprintBridge implements ClientModInitializer {
             double crest = .65 + .03 * faceHeights[0] + offset(FLAT_CREST);
             Vec3d back = net.minecraft.util.math.Vec3d.fromPolar(0, placementYaw);
             Vec3d eye = predictedAirEye(back, Math.max(1, (int)Math.round(duration * crest / STEP)));
-            Direction out = Direction.fromHorizontalDegrees(forwardYaw);
+            Direction out = Direction.fromRotation(forwardYaw);
             Vec3d target = Vec3d.ofCenter(takeoff).add(Compat.unit(out).multiply(.5))
                     .add(0, openingLift + faceHeights[0] - .5, 0);
             Vec3d sight = target.subtract(eye);
@@ -1450,7 +1450,7 @@ public final class SprintBridge implements ClientModInitializer {
         if (openingLedge != null && placed.size() == FLAT_BLOCKS) {
             // A flat row has a fixed axis. Carry that axis into the speed chain so
             // a small error in the original view does not compound on each jump.
-            forwardYaw = near(forwardYaw, openingLedge.outward().getPositiveHorizontalDegrees());
+            forwardYaw = near(forwardYaw, openingLedge.outward().asRotation());
         }
         Vec3d right = net.minecraft.util.math.Vec3d.fromPolar(0, forwardYaw + 90);
         double lanePosition = runner.getPos().subtract(Vec3d.ofCenter(takeoff)).dotProduct(right)
@@ -2535,7 +2535,7 @@ public final class SprintBridge implements ClientModInitializer {
         // Keep extending until the descending feet can actually reach a new block this tick.
         double nextFootY = runner.getY() + runner.getVelocity().y;
         for (BlockPos pos : placed) {
-            if (pos.getX() != runner.getBlockX() || pos.getZ() != runner.getBlockZ()) continue;
+            if (pos.getX() != runner.getBlockPos().getX() || pos.getZ() != runner.getBlockPos().getZ()) continue;
             var shape = world.getBlockState(pos).getCollisionShape(world, pos);
             for (var box : shape.getBoundingBoxes()) {
                 double x = runner.getX() - pos.getX(), z = runner.getZ() - pos.getZ();
