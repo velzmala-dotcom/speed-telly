@@ -467,7 +467,7 @@ final class FlatStrokePlanner {
             pitch = (float)Math.toDegrees(Math.atan2(drop,run));
             Vec3d point = eye.add(direction.multiply(run));
             if (run<=0 || run*run+drop*drop > getBlockInteractionRange(player)*getBlockInteractionRange(player)) continue;
-            double width = face.side().getFrontOffsetX()!=0 ? point.z-face.anchor().getZ() : point.x-face.anchor().getX();
+            double width = face.side().getXOffset()!=0 ? point.z-face.anchor().getZ() : point.x-face.anchor().getX();
             if (width<0.025 || width>0.975) continue;
             if (realAnchor) {
                 Vec3d ray=rotation(pitch,arc.yaw(pitch)).multiply(getBlockInteractionRange(player));

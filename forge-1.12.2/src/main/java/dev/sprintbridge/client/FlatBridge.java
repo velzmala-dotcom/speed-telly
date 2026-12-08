@@ -58,7 +58,7 @@ final class FlatBridge {
         }
         // Block five starts 4.5 blocks from the launch block's center. Allow some
         // room on its top for the final face contact and the first-grounded jump.
-        double lateral = ledge.outward().getFrontOffsetX() == 0 ? travel.x : travel.z;
+        double lateral = ledge.outward().getXOffset() == 0 ? travel.x : travel.z;
         return Math.abs(lateral) <= 0.55 ? travel.dotProduct(outward) : 0;
     }
 

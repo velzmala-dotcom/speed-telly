@@ -42,7 +42,7 @@ final class SpeedTellyScreen extends GuiScreen {
             button(5, half + 4, 145, half, "Credits");
         } else if (page == 1) {
             try {
-                presets = new PresetBook(new File(mc.mcDataDir, "config/speed-telly-presets.json").toPath());
+                presets = new PresetBook(new File(mc.gameDir, "config/speed-telly-presets.json").toPath());
             } catch (IOException ex) { presets = null; status = ex.getMessage(); }
             field = new GuiTextField(1, fontRenderer, left + 2, top + 78, wide - 4, 18);
             field.setMaxStringLength(40);

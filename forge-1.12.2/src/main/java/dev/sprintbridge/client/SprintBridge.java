@@ -43,10 +43,10 @@ public final class SprintBridge {
     private static boolean centeredSelected, centeredClassic;
     private static String openingUseIssue;
     private static String lastOpenerResult = "No attempt yet";
-    private static final Path BLOCKS_PREFERENCE = new java.io.File(Minecraft.getMinecraft().mcDataDir,"config").toPath().resolve("speed-telly-blocks-changer.txt");
-    private static final Path TURN_PREFERENCE = new java.io.File(Minecraft.getMinecraft().mcDataDir,"config").toPath().resolve("speed-telly-turn.txt");
-    private static final Path CLASSIC_STYLE_PREFERENCE = new java.io.File(Minecraft.getMinecraft().mcDataDir,"config").toPath().resolve("speed-telly-classic-style.txt");
-    private static final Path PLACEMENT_TURN_PREFERENCE = new java.io.File(Minecraft.getMinecraft().mcDataDir,"config").toPath().resolve("speed-telly-placement-turn.txt");
+    private static final Path BLOCKS_PREFERENCE = new java.io.File(Minecraft.getMinecraft().gameDir,"config").toPath().resolve("speed-telly-blocks-changer.txt");
+    private static final Path TURN_PREFERENCE = new java.io.File(Minecraft.getMinecraft().gameDir,"config").toPath().resolve("speed-telly-turn.txt");
+    private static final Path CLASSIC_STYLE_PREFERENCE = new java.io.File(Minecraft.getMinecraft().gameDir,"config").toPath().resolve("speed-telly-classic-style.txt");
+    private static final Path PLACEMENT_TURN_PREFERENCE = new java.io.File(Minecraft.getMinecraft().gameDir,"config").toPath().resolve("speed-telly-placement-turn.txt");
     static final int DEFAULT_PLACEMENT_TURN = 94;
     private static int placementTurnAmount = DEFAULT_PLACEMENT_TURN, segmentTurnAmount;
     private static boolean segmentPlacementTurn;
@@ -1758,7 +1758,7 @@ public final class SprintBridge {
                 || (!flatJump && eye.squaredDistanceTo(vec(face.hitVec)) > reach * reach)) return false;
         if (!flatJump) {
             EnumFacing side = face.sideHit;
-            boolean xFace = side.getFrontOffsetX() != 0;
+            boolean xFace = side.getXOffset() != 0;
             double along = xFace ? eye.z - takeoff.getZ() : eye.x - takeoff.getX();
             if (!ordinarySpeed && (along < 0.16 || along > 0.84)) {
                 Vec3d point = Vec3d.ofCenter(face.getBlockPos()).add(unit(side).multiply(0.5));
@@ -2348,7 +2348,7 @@ public final class SprintBridge {
             pitch = Math.max(pitch, runner.rotationPitch);
         }
         float delta = yaw - runner.rotationYaw;
-        runner.setAngles((float)(delta / 0.15), (float)((runner.rotationPitch - pitch) / 0.15));
+        runner.turn((float)(delta / 0.15), (float)((runner.rotationPitch - pitch) / 0.15));
         // In 1.8 the vanilla selection ray uses rotationYawHead; mouse look
         // updates rotationYaw first. Keep this frame's camera and ray together.
         runner.prevRotationYawHead += runner.rotationYaw - runner.rotationYawHead;

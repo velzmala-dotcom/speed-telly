@@ -314,7 +314,7 @@ final class SpeedFinish {
         double near = top ? Math.max(0.001, run + inset / toward) : run;
         double far = top ? run + (1 - inset) / toward : run;
         if (far <= near && top || far <= 0 || drop <= 0) return null;
-        boolean alongX = aim.outward().getFrontOffsetX() == 0;
+        boolean alongX = aim.outward().getXOffset() == 0;
         double start = alongX ? eye.x - face.anchor().getX() : eye.z - face.anchor().getZ();
         double drift = alongX ? heading.x : heading.z;
         if (Math.abs(drift) > 0.0001) {

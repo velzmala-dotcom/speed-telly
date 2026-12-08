@@ -48,7 +48,7 @@ final class Legacy {
     static String readString(Path p) throws IOException { return new String(Files.readAllBytes(p),StandardCharsets.UTF_8); }
     static void writeString(Path p,String s) throws IOException { writeString(p,s,StandardCharsets.UTF_8); }
     static void writeString(Path p,String s,Charset cs) throws IOException { Files.createDirectories(p.getParent()); Files.write(p,s.getBytes(cs)); }
-    static Vec3d unit(EnumFacing f) { return new Vec3d(f.getFrontOffsetX(),f.getFrontOffsetY(),f.getFrontOffsetZ()); }
+    static Vec3d unit(EnumFacing f) { return new Vec3d(f.getXOffset(),f.getYOffset(),f.getZOffset()); }
     static Vec3d rotation(float pitch,float yaw) {
         float c=MathHelper.cos(-yaw*.017453292F-(float)Math.PI), s=MathHelper.sin(-yaw*.017453292F-(float)Math.PI);
         float h=-MathHelper.cos(-pitch*.017453292F);
