@@ -7,7 +7,7 @@ import net.minecraft.client.input.KeyboardInput;
 import net.minecraft.client.network.ClientPlayerEntity;
 
 /** Convert the active bridge's directional input to the legacy airborne input scale. */
-final class BridgeInput extends Input {
+final class BridgeMovementInput extends Input {
     private final ClientPlayerEntity player;
     private final Input original;
     private double targetX, targetZ, speedX, speedZ;
@@ -24,18 +24,18 @@ final class BridgeInput extends Input {
     }
     // The movement adapter already tracks the modern horizontal trajectory. Read it for
     // steering decisions only. Placement rays and support checks use the actual world.
-    private static BridgeInput forecast(ClientPlayerEntity player) {
+    private static BridgeMovementInput forecast(ClientPlayerEntity player) {
         if (!(player.input instanceof BridgeMovementInput)) return null;
-        BridgeInput input = (BridgeMovementInput) player.input;
+        BridgeMovementInput input = (BridgeMovementInput) player.input;
         return input.tracking && !player.horizontalCollision
                 && Math.hypot(input.targetX - player.getX(), input.targetZ - player.getZ()) <= .15 ? input : null;
     }
     static Vec3d steeringPosition(ClientPlayerEntity player) {
-        BridgeInput input = forecast(player);
+        BridgeMovementInput input = forecast(player);
         return input == null ? Legacy.getEntityPos(player) : new Vec3d(input.targetX, player.getY(), input.targetZ);
     }
     static Vec3d steeringVelocity(ClientPlayerEntity player) {
-        BridgeInput input = forecast(player);
+        BridgeMovementInput input = forecast(player);
         return input == null ? Legacy.getVelocity(player) : new Vec3d(input.speedX, player.getVelocity().y, input.speedZ);
     }
     static boolean hasForecast(ClientPlayerEntity player) {
