@@ -15,10 +15,10 @@ final class ContributorScreen extends Screen {
     }
 
     @Override protected void init() {
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.back"), button -> onClose()).dimensions(width / 2 - 65, height - 30, 130, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.back"), button -> close()).dimensions(width / 2 - 65, height - 30, 130, 20).build());
     }
 
-    @Override public void onClose() { client.setScreen(parent); }
+    @Override public void close() { client.setScreen(parent); }
 
     @Override public void render(DrawContext ctx, int mx, int my, float delta) {
         ctx.fill(0, 0, width, height, 0xff101318);

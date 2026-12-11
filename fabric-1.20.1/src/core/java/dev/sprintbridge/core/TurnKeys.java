@@ -1,6 +1,6 @@
 package dev.sprintbridge.core;
 
-import java.util.concurrent.ThreadLocalRandom;
+import dev.sprintbridge.core.AimRandom;
 
 /** Overlap adjacent directions as the camera crosses each 45-degree input sector. */
 public final class TurnKeys {
@@ -17,7 +17,7 @@ public final class TurnKeys {
     }
 
     private void schedule(long now) {
-        due = now + timingOffset + ThreadLocalRandom.current().nextInt(400, 801);
+        due = now + timingOffset + AimRandom.current().nextInt(400, 801);
     }
 
     public void update(long now, double angle) {

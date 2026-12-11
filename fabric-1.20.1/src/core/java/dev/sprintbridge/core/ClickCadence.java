@@ -1,6 +1,6 @@
 package dev.sprintbridge.core;
 
-import java.util.concurrent.ThreadLocalRandom;
+import dev.sprintbridge.core.AimRandom;
 
 /** Planned contacts are shared by the input dispatcher and the flat-stroke predictor. */
 public final class ClickCadence {
@@ -30,7 +30,7 @@ public final class ClickCadence {
 
     private double interval() {
         if (spacing > 0) return spacing;
-        return 8000.0 / RATES[ThreadLocalRandom.current().nextInt(RATES.length)];
+        return 8000.0 / RATES[AimRandom.current().nextInt(RATES.length)];
     }
 
     public long contact(int index) { return (long) Math.ceil(contacts[(head + index) % contacts.length]); }

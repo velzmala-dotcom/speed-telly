@@ -43,10 +43,10 @@ public final class SprintBridge {
     private static boolean centeredSelected, centeredClassic;
     private static String openingUseIssue;
     private static String lastOpenerResult = "No attempt yet";
-    private static final Path BLOCKS_PREFERENCE = new java.io.File(MinecraftClient.getInstance().gameDir,"config").toPath().resolve("speed-telly-blocks-changer.txt");
-    private static final Path TURN_PREFERENCE = new java.io.File(MinecraftClient.getInstance().gameDir,"config").toPath().resolve("speed-telly-turn.txt");
-    private static final Path CLASSIC_STYLE_PREFERENCE = new java.io.File(MinecraftClient.getInstance().gameDir,"config").toPath().resolve("speed-telly-classic-style.txt");
-    private static final Path PLACEMENT_TURN_PREFERENCE = new java.io.File(MinecraftClient.getInstance().gameDir,"config").toPath().resolve("speed-telly-placement-turn.txt");
+    private static final Path BLOCKS_PREFERENCE = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("speed-telly-blocks-changer.txt");
+    private static final Path TURN_PREFERENCE = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("speed-telly-turn.txt");
+    private static final Path CLASSIC_STYLE_PREFERENCE = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("speed-telly-classic-style.txt");
+    private static final Path PLACEMENT_TURN_PREFERENCE = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("speed-telly-placement-turn.txt");
     static final int DEFAULT_PLACEMENT_TURN = 94;
     private static int placementTurnAmount = DEFAULT_PLACEMENT_TURN, segmentTurnAmount;
     private static boolean segmentPlacementTurn;

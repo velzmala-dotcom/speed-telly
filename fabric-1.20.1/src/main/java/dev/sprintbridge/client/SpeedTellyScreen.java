@@ -37,7 +37,7 @@ public final class SpeedTellyScreen extends Screen {
         int third = (full - 8) / 3;
         option(x, top + 159, third, () -> "Presets", () -> client.setScreen(new PresetScreen(this)));
         option(x + third + 4, top + 159, third, () -> "Credits", () -> client.setScreen(new ContributorScreen(this)));
-        option(x + 2 * (third + 4), top + 159, full - 2 * (third + 4), () -> "Done", this::onClose);
+        option(x + 2 * (third + 4), top + 159, full - 2 * (third + 4), () -> "Done", this::close);
     }
 
     private final class TurnSlider extends SliderWidget {
@@ -72,7 +72,7 @@ public final class SpeedTellyScreen extends Screen {
         }).dimensions(x, y, width, 20).build());
     }
 
-    @Override public void onClose() { client.setScreen(parent); }
+    @Override public void close() { client.setScreen(parent); }
 
     @Override public void render(DrawContext m, int mouseX, int mouseY, float delta) {
         MenuArt.panel(m, left, top, panelWidth, PANEL_HEIGHT);

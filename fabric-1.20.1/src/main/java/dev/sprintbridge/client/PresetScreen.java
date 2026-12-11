@@ -45,8 +45,8 @@ final class PresetScreen extends Screen {
         name.setText(selection == null ? "" : selection);
         save = button(left, 97, 76, "Save new", () -> edit(false));
         rename = button(left + 79, 97, 76, "Rename", () -> edit(true));
-        load = button(left + 158, 97, 76, "Load", () -> { SprintBridge.applyPreset(book.get(selection)); onClose(); });
-        button(left, 145, 234, "Done", this::onClose);
+        load = button(left + 158, 97, 76, "Load", () -> { SprintBridge.applyPreset(book.get(selection)); close(); });
+        button(left, 145, 234, "Done", this::close);
         name.setChangedListener(s -> refresh());
         refresh();
     }
@@ -81,7 +81,7 @@ final class PresetScreen extends Screen {
         refresh();
     }
 
-    @Override public void onClose() { client.setScreen(parent); }
+    @Override public void close() { client.setScreen(parent); }
 
     @Override public void render(DrawContext m, int mx, int my, float delta) {
         MenuArt.panel(m, mid - 128, top, 256, 177);
