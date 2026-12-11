@@ -27,11 +27,12 @@ Open **Offsets** in the mod menu to load Side or Center, adjust speeds and flats
 
 ## Unofficial ports
 
-These two were ported from the sources above and are not official DanielAtias releases. GitHub Actions builds them (workflow **Build ports**, see the run's artifacts).
+These were ported from the sources above and are not official DanielAtias releases. GitHub Actions builds them (workflow **Build ports**, see the run's artifacts).
 
 | Game | Needs | Source |
 | --- | --- | --- |
-| Minecraft 1.16.5 Fabric | Fabric Loader 0.15+, Fabric API, Java 17 | [fabric-1.16.5](fabric-1.16.5/README.md) |
+| Minecraft 1.20.1 Fabric (logic from 1.8.9 Forge) | Fabric Loader 0.15+, Fabric API, Java 17 | [fabric-1.20.1](fabric-1.20.1/README.md) |
+| Minecraft 1.16.5 Fabric (old port, does not work in game) | Fabric Loader 0.15+, Fabric API, Java 17 | [fabric-1.16.5](fabric-1.16.5/README.md) |
 | Minecraft 1.12.2 Forge | Forge 14.23.5.2847+, Java 8 | [forge-1.12.2](forge-1.12.2/README.md) |
 
 ## Controls

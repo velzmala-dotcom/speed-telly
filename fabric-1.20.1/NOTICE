@@ -20,7 +20,8 @@ License 1.1. Its notice is in src/main/resources/META-INF/licenses/nunito-ofl.tx
 and META-INF/licenses/nunito-ofl.txt inside the JAR. The Gradle wrapper is
 distributed under Apache License 2.0, included in LICENSES/Apache-2.0.txt.
 
-Modified version (2026-12-09): ported from the Fabric 1.21.11 source to
-Fabric 1.16.5. Changes cover Minecraft API names, simplified settings
-screens, removal of the frame limit slider tweak and the build setup.
+Modified version (2026-12-11): ported from the Forge 1.8.9 source (through
+its Forge 1.12.2 port) to Fabric 1.20.1. Changes cover Minecraft API names,
+the Fabric hooks that replace Forge events, settings screens and the build
+setup.
 This port is not an official release by DanielAtias.

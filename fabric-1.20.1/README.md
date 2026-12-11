@@ -1,6 +1,6 @@
 # Speed Telly Mod 1.6.33 for Fabric 1.20.1
 
-Unofficial port of DanielAtias's [Speed Telly](https://github.com/DanielAtiasYT/speed-telly) (Fabric 1.21.11 source), made 2026-12-09. Not tuned or playtested by the original author.
+Unofficial port of DanielAtias's [Speed Telly](https://github.com/DanielAtiasYT/speed-telly) (Forge 1.8.9 logic, carried over through the 1.12.2 port), made 2026-12-11. Not tuned or playtested by the original author.
 
 Needs Minecraft **1.20.1**, Fabric Loader **0.15** or newer, Fabric API and **Java 17**. Hold **B** to bridge, **Right Shift** opens settings.
 
