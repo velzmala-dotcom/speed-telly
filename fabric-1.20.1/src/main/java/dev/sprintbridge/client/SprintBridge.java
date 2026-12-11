@@ -2361,7 +2361,7 @@ public final class SprintBridge {
         org.apache.logging.log4j.LogManager.getLogger("SpeedTelly").info(
                 "Speed Telly opener stopped: {}; blocks={}, opener={}, placement={}, mainKey={}, useKey={}, item={}, count={}",
                 reason, count, "current", "next-tick",
-                activate.getKeyDescription(), client.options.useKey.getKeyDescription(), item(stack), count(stack));
+                activate.getTranslationKey(), client.options.useKey.getTranslationKey(), item(stack), count(stack));
     }
 
     private static void abandonOpeningLedge(String reason) {

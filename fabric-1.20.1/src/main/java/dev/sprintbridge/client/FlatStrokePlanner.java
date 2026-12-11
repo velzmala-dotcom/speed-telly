@@ -55,7 +55,7 @@ final class FlatStrokePlanner {
                          float endYaw, double bow, int first, ClickCadence clicks, boolean classicOpening,
                          int blocks, boolean fastOpening, FlatLine guide) {
         float initial = player.getPitch(), yaw = player.getYaw();
-        boolean partialOpening = first == 0 && OpeningLedge.partial((ClientWorld)player.world, player, aim.ledge());
+        boolean partialOpening = first == 0 && OpeningLedge.partial((ClientWorld)player.getWorld(), player, aim.ledge());
         FlatLine.Arc arc = new FlatLine.Arc(yaw, initial, endYaw, bow, blocks == 5);
         Window[][] faces = new Window[blocks][HORIZON+1];
         Vec3d eye = getEyePos(player), initialEye = eye, velocity = getVelocity(player);
@@ -116,7 +116,7 @@ final class FlatStrokePlanner {
         // On a bottom slab the flat is half a block higher than the launch surface.
         // The older Classic stroke can hit its first face and run out of separate
         // movement ticks for the rest. Fit all four into the shortened flight.
-        boolean shortClassic = classicOpening && partialOpening && OpeningLedge.bottomSlab((ClientWorld)player.world, aim.ledge());
+        boolean shortClassic = classicOpening && partialOpening && OpeningLedge.bottomSlab((ClientWorld)player.getWorld(), aim.ledge());
         FlatLine line = chooseStroke(arc, initial, faces, supportNeeded, landingTick, start, firstMove,
                 first, clicks, partialOpening, classicOpening, fastOpening || shortClassic);
         if (line != null && first == 0 && blocks == 4 && SprintBridge.queueNextTickSelected()) {
@@ -471,7 +471,7 @@ final class FlatStrokePlanner {
             if (width<0.025 || width>0.975) continue;
             if (realAnchor) {
                 Vec3d ray=rotation(pitch,arc.yaw(pitch)).multiply(getBlockInteractionRange(player));
-                RayTraceResult hit=raycast((ClientWorld)player.world,eye,eye.add(ray));
+                RayTraceResult hit=raycast((ClientWorld)player.getWorld(),eye,eye.add(ray));
                 if (hit.typeOfHit!=RayTraceResult.Type.BLOCK || !face.matches(hit)) continue;
                 if (partialFace) {
                     // A stair's upper and lower risers can both face us with a tread

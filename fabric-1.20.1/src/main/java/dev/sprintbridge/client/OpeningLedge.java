@@ -475,7 +475,7 @@ final class OpeningLedge {
         Vec3d heading = rotation(0, player.getYaw());
         // A foot can overhang the side as well as the front of the launch block.
         // Keep the exposed face found along the runway in that case.
-        if (runwayEnd != null && footing.equals(runwayEnd.ledge) && replaceable(player.world, footing.offset(runwayEnd.outward))) return runwayEnd;
+        if (runwayEnd != null && footing.equals(runwayEnd.ledge) && replaceable(player.getWorld(), footing.offset(runwayEnd.outward))) return runwayEnd;
         OpeningLedge actual = along(footing, player, heading);
         if (runwayEnd == null || actual.outward != runwayEnd.outward) return actual;
 
@@ -484,7 +484,7 @@ final class OpeningLedge {
         Direction.Axis cross = actual.outward.getAxis() == Direction.Axis.Z ? Direction.Axis.X : Direction.Axis.Z;
         int offset = axis(runwayEnd.ledge,cross) - axis(footing,cross);
         if (Math.abs(offset) != 1 || !footing.offset(cross == Direction.Axis.X ? Direction.EAST : Direction.SOUTH, offset).equals(runwayEnd.ledge)) return actual;
-        ClientWorld world = (ClientWorld)player.world;
+        ClientWorld world = (ClientWorld)player.getWorld();
         if (partial(world, player, footing) || partial(world, player, runwayEnd.ledge)
                 || !replaceable(world,runwayEnd.ledge.offset(runwayEnd.outward))) return actual;
         double edge = Math.max(axis(footing,cross), axis(runwayEnd.ledge,cross));
@@ -505,9 +505,9 @@ final class OpeningLedge {
         Direction other = tx < tz ? zSide : xSide;
         // Near a runway corner the ray can cross into the adjacent runway block
         // before it crosses the exposed front face used by the four-block row.
-        if (!replaceable(((ClientWorld)player.world),pos.offset(side))
+        if (!replaceable(((ClientWorld)player.getWorld()),pos.offset(side))
                 && heading.dotProduct(unit(other)) > 0.7
-                && replaceable(((ClientWorld)player.world),pos.offset(other))) side = other;
+                && replaceable(((ClientWorld)player.getWorld()),pos.offset(other))) side = other;
         return new OpeningLedge(pos, side);
     }
 
@@ -541,7 +541,7 @@ final class OpeningLedge {
         Angles best = null;
         double bestScore = Double.POSITIVE_INFINITY;
         for (Box box : shape) {
-            double plane = outward.getAxisDirection() == Direction.AxisDirection.POSITIVE
+            double plane = outward.getDirection() == Direction.AxisDirection.POSITIVE
                     ? box.getMax(outward.getAxis()) : box.getMin(outward.getAxis());
             double run = xNormal ? (ledge.getX() + plane - eye.x) / back.x : (ledge.getZ() + plane - eye.z) / back.z;
             if (!(run > 0)) continue;
