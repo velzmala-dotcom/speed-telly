@@ -1,0 +1,43 @@
+plugins {
+    id 'fabric-loom' version '1.10-SNAPSHOT'
+}
+
+// Pilih varian: gradle build -Pvariant=<nama file di folder variants/ tanpa .properties>
+def variantName = project.findProperty('variant') ?: "mc1.18-1.19.2"
+def vp = new Properties()
+file("variants/${variantName}.properties").withInputStream { vp.load(it) }
+vp.each { k, v -> project.ext.set(k.toString(), v.toString()) }
+
+version = project.ext.mod_version
+group = 'dev.velz'
+base { archivesName = project.ext.archives_base_name }
+
+sourceSets { main { java { srcDir "src/${project.ext.compat_dir}/java" } } }
+
+repositories {
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.ext.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.ext.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.ext.fabric_version}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mc_range', project.ext.mc_range
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version, 'mc_range': project.ext.mc_range, 'java_min': project.ext.java_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = project.ext.java_version.toInteger()
+    options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(project.ext.java_version)
+    targetCompatibility = JavaVersion.toVersion(project.ext.java_version)
+}

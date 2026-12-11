@@ -1,0 +1,25 @@
+name: Build Hitboxes 1.18.2
+on:
+  push:
+    branches: [hitboxes-mod, main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.12
+      - name: Build
+        working-directory: legacy-1.18-1.19
+        run: gradle build -Pvariant=mc1.18.2 --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hitboxes-mc1.18.2
+          path: legacy-1.18-1.19/build/libs/*.jar

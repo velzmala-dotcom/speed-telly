@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "hitboxes",
+  "version": "${version}",
+  "name": "Hitboxes",
+  "description": "Perbesar hitbox target (Players, Mobs, Animals) dengan GUI. Buka GUI: Right Shift.",
+  "authors": ["velz"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.velz.hitboxes.HitboxesClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.14.0",
+    "minecraft": "${mc_range}",
+    "java": ">=${java_min}",
+    "fabric-api": "*"
+  }
+}
