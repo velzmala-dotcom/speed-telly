@@ -43,7 +43,7 @@ final class SpeedFinish {
         this.preferredDip = preferredDip;
         reach = getBlockInteractionRange(player);
         heading = rotation(0, yaw);
-        touchdown = player.onGround ? 0 : FlatBridge.ticksToFloor(player, aim.ledge().getY() + 2);
+        touchdown = player.isOnGround() ? 0 : FlatBridge.ticksToFloor(player, aim.ledge().getY() + 2);
         eyes = new Vec3d[touchdown + 4];
         bodies = new Box[eyes.length];
         Vec3d diagonal = rotation(0, yaw + 180 - sign * 45);

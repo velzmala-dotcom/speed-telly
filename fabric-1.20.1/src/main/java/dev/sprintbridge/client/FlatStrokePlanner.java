@@ -65,7 +65,7 @@ final class FlatStrokePlanner {
         int[] supportNeeded = new int[HORIZON+1];
         int landingTick = HORIZON;
         boolean shortLanding = false;
-        boolean grounded = player.onGround;
+        boolean grounded = player.isOnGround();
         for (int tick=1; tick<=HORIZON; tick++) {
             // S accelerates toward the row during the entire stroke.
             float predictedYaw = arc.yaw(Math.min(87, initial + 8*tick));

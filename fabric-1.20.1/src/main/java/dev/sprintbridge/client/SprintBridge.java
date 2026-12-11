@@ -166,7 +166,7 @@ public final class SprintBridge {
         tickSample += STEP;
         beforePhysics = true;
         advance(tickSample);
-        if (held() && flatJump && CYCLE.stage() == Stage.LANDING && runner.onGround && overlapsFlatEnd()) {
+        if (held() && flatJump && CYCLE.stage() == Stage.LANDING && runner.isOnGround() && overlapsFlatEnd()) {
             // A last contact after the landing move can put the last block under the feet.
             // supportingBlockPos still identifies the previous block until the next move.
             confirmedLaunch = flat.block(FLAT_BLOCKS);
@@ -349,7 +349,7 @@ public final class SprintBridge {
                 && key != options.rightKey && key != options.sprintKey && key != options.jumpKey) return physical;
         if (!held() || !CYCLE.moving()) return physical;
         Stage stage = CYCLE.stage();
-        if (plannedSetup && stage == Stage.RUN_UP_FLIGHT && !runner.onGround
+        if (plannedSetup && stage == Stage.RUN_UP_FLIGHT && !runner.isOnGround()
                 && (key == options.forwardKey || key == options.backKey)) {
             if (setupTrimTick != clientTick) {
                 setupForwardInput = setupLedge.descendingInput(runner, flatLandingTarget());
@@ -361,7 +361,7 @@ public final class SprintBridge {
                 || (openingLedge != null && stage == Stage.BRIDGE_FLIGHT && turnAngle() < 22.5)) {
             return key == options.forwardKey || key == options.sprintKey || (key == options.jumpKey && CYCLE.jump());
         }
-        if (chainedRow != null && CYCLE.stage() == Stage.BRIDGE_FLIGHT && !runner.onGround && turnAngle() < 15
+        if (chainedRow != null && CYCLE.stage() == Stage.BRIDGE_FLIGHT && !runner.isOnGround() && turnAngle() < 15
                 && (key == options.leftKey || key == options.rightKey || key == options.forwardKey || key == options.backKey)) {
             if (sprintStrafeTick != clientTick) {
                 sprintStrafeTick = clientTick;
@@ -371,22 +371,22 @@ public final class SprintBridge {
                 return key == options.forwardKey || key == (sprintStrafeKey < 0 ? options.leftKey : options.rightKey);
             }
         }
-        if (flatJump && offsets.enabled && flat != null && !placed.isEmpty() && !runner.onGround
+        if (flatJump && offsets.enabled && flat != null && !placed.isEmpty() && !runner.isOnGround()
                 && (CYCLE.stage() == Stage.PLACING || CYCLE.stage() == Stage.LANDING)
                 && key != options.jumpKey && key != options.sprintKey && trimFlatLanding()) return false;
-        if (ordinarySpeed && !runner.onGround && (landingCoastAt(tickSample) || needsFootingCoast())
+        if (ordinarySpeed && !runner.isOnGround() && (landingCoastAt(tickSample) || needsFootingCoast())
                 && key != options.jumpKey && key != options.sprintKey) return false;
         if (ordinarySpeed && tickSample == approachSideTick && !coastingSpeed() && !placingClassicDiagonal()) {
             if (key == options.forwardKey || key == options.backKey) return false;
             if (key == options.rightKey || key == options.leftKey)
                 return key == (returnSign > 0 ? options.rightKey : options.leftKey);
         }
-        if (gainingWithDiagonal && returning && !runner.onGround && !CYCLE.jump() && placed.size() == 5
+        if (gainingWithDiagonal && returning && !runner.isOnGround() && !CYCLE.jump() && placed.size() == 5
                 && diagonalCloserToForward(turnAngle()) && (key == options.rightKey || key == options.leftKey)) {
             return key == (returnSign > 0 ? options.rightKey : options.leftKey);
         }
         if (ordinarySpeed && ((tickSample == approachBackTick && !coastingSpeed() && !placingClassicDiagonal())
-                || returning && !runner.onGround && !CYCLE.jump() && placed.size() == 5)) {
+                || returning && !runner.isOnGround() && !CYCLE.jump() && placed.size() == 5)) {
             if (key == options.backKey) return true;
             if (key == options.forwardKey || key == options.leftKey || key == options.rightKey) return false;
         }
@@ -431,7 +431,7 @@ public final class SprintBridge {
 
     private static boolean coastingSpeed() {
         return ordinarySpeed && CYCLE.backward()
-                && !runner.onGround && coastAt(tickSample);
+                && !runner.isOnGround() && coastAt(tickSample);
     }
 
     private static boolean coastAt(long at) {
@@ -459,8 +459,8 @@ public final class SprintBridge {
         return steering() ? turnKeys.back() : CYCLE.backward();
     }
     private static boolean steeringSideways() {
-        if (!runner.onGround && !coastingSpeed() && approachSideSector(turnAngle(), tickSample) > 0) return true;
-        if (tightRebound && reboundDiagonal && returning && runner.onGround && CYCLE.jump()) return true;
+        if (!runner.isOnGround() && !coastingSpeed() && approachSideSector(turnAngle(), tickSample) > 0) return true;
+        if (tightRebound && reboundDiagonal && returning && runner.isOnGround() && CYCLE.jump()) return true;
         return !coastingSpeed() && steering() && turnKeys.right();
     }
 
@@ -648,7 +648,7 @@ public final class SprintBridge {
     }
 
     public static boolean forward() {
-        if (ordinarySpeed && !runner.onGround && approachSideSector(turnAngle(), tickSample) == 2) return false;
+        if (ordinarySpeed && !runner.isOnGround() && approachSideSector(turnAngle(), tickSample) == 2) return false;
         return !coastingSpeed() && !(flatJump && CYCLE.stage() == Stage.BRIDGE_FLIGHT && flatCoast)
                 && (steering() ? turnKeys.forward() : !CYCLE.backward());
     }
@@ -756,7 +756,7 @@ public final class SprintBridge {
         if (runner == null) {
             // The main key is a hold buffer. Airborne presses acquire no input or camera
             // ownership. Read its current level again on the first grounded tick.
-            if (!mainHeld || waitForRelease || !client.player.onGround) return;
+            if (!mainHeld || waitForRelease || !client.player.isOnGround()) return;
             lastOpenerResult = null;
             if (changeBlocks && !blockStacks.update(client.player.getInventory(), clientTick)) {
                 lastOpenerResult = "Select a full building block for the opener";
@@ -844,8 +844,8 @@ public final class SprintBridge {
             return;
         }
         if (shortSlabSetup) {
-            slabSetupInput = runner.onGround ? 0 : setupLedge.setupAirInput(runner);
-            if (runner.onGround && CYCLE.stage() == Stage.RUN_UP && slabSetupRoom > 0) {
+            slabSetupInput = runner.isOnGround() ? 0 : setupLedge.setupAirInput(runner);
+            if (runner.isOnGround() && CYCLE.stage() == Stage.RUN_UP && slabSetupRoom > 0) {
                 double room = setupLedge.distanceToEdge(runner);
                 if (room < slabSetupRoom && !runner.horizontalCollision && clientTick < slabSetbackEnd
                         && setupLedge.supportedSetupRoom(world, runner) >= room + .02) {
@@ -857,14 +857,14 @@ public final class SprintBridge {
             }
         }
         // Spend any extra runway before the setup jump, so the 4BF can jump on touchdown.
-        if (opener && CYCLE.stage() == Stage.RUN_UP && runner.onGround) {
+        if (opener && CYCLE.stage() == Stage.RUN_UP && runner.isOnGround()) {
             float approach = sweep.active() ? sweep.yaw(1) : runner.getYaw();
             if (setupLedge == null) setupLedge = OpeningLedge.upcoming(world, runner, approach);
             if (setupLedge == null) return;
             if (!shortSlabSetup && !setupLedge.shouldJumpNow(world, runner, approach)) return;
         }
         // Start the opener close enough to reach the outer face of the fourth block.
-        if (opener && CYCLE.stage() == Stage.RUN_UP_FLIGHT && runner.onGround) {
+        if (opener && CYCLE.stage() == Stage.RUN_UP_FLIGHT && runner.isOnGround()) {
             BlockPos footing = support(runner).orElseGet(() -> stepping(runner));
             boolean halfStep = runner.getY() < footing.getY() + 0.99;
             // A normal flat needs the runway approach to carry through to its lip.
@@ -891,15 +891,15 @@ public final class SprintBridge {
         lastFootZ = runner.getZ();
         footSampleTick = clientTick;
         Stage previous = CYCLE.stage();
-        boolean standingOnPlacement = runner.onGround
+        boolean standingOnPlacement = runner.isOnGround()
                 && support(runner).filter(SprintBridge::isLandingBlock).isPresent();
-        if (flatJump && runner.onGround && previous == Stage.LANDING && overlapsFlatEnd()) {
+        if (flatJump && runner.isOnGround() && previous == Stage.LANDING && overlapsFlatEnd()) {
             standingOnPlacement = true;
             confirmedLaunch = flat.block(FLAT_BLOCKS);
         }
         boolean classicLanding = ordinarySpeed && !flatSpeed && previous == Stage.LANDING;
         boolean gainLanding = usedGain && shapedSpeed && (previous == Stage.LANDING || previous == Stage.PLACING);
-        if ((classicLanding || gainLanding) && runner.onGround && placed.size() == 5) {
+        if ((classicLanding || gainLanding) && runner.isOnGround() && placed.size() == 5) {
             BlockPos end = flatSpeed ? bridgeAim.flatSpeedFace(4).destination() : bridgeAim.speedFace(3).destination();
             // Y collision is resolved at the starting footprint of the landing move.
             // Trust this footprint only after vanilla observed a real touchdown on the placed block.
@@ -914,7 +914,7 @@ public final class SprintBridge {
         }
         // From a low slab the new row is half a block higher. The feet can touch
         // block three one tick before its outer face comes into view for click four.
-        if (!standingOnPlacement && flatJump && flat != null && runner.onGround
+        if (!standingOnPlacement && flatJump && flat != null && runner.isOnGround()
                 && (previous == Stage.PLACING || previous == Stage.LANDING)
                 && support(runner).filter(flat.block(FLAT_BLOCKS - 1)::equals).isPresent()) {
             if (placed.size() == FLAT_BLOCKS - 1) aimNextBlock();
@@ -922,7 +922,7 @@ public final class SprintBridge {
         }
         // A slightly slower sweep may put the feet on block two just before the
         // outer face opens. Use that face as soon as the live ray can reach it.
-        if (previous == Stage.PLACING && shapedSpeed && runner.onGround && !standingOnPlacement
+        if (previous == Stage.PLACING && shapedSpeed && runner.isOnGround() && !standingOnPlacement
                 && support(runner).filter(p->placed.contains(p) && p.getY()==takeoff.getY()+1).isPresent()) {
             aimNextBlock();
             return;
@@ -953,7 +953,7 @@ public final class SprintBridge {
             aimNextBlock();
             return;
         }
-        CYCLE.tick(runner.onGround, getVelocity(runner).y, !flatJump && !shapedSpeed && landingSupportBelow(),
+        CYCLE.tick(runner.isOnGround(), getVelocity(runner).y, !flatJump && !shapedSpeed && landingSupportBelow(),
                 standingOnPlacement, belowBridge);
         if (opener && CYCLE.jump()) openingFloor = runner.getY();
         if (previous == Stage.RUN_UP_TAKEOFF && CYCLE.stage() == Stage.RUN_UP_FLIGHT
@@ -1418,7 +1418,7 @@ public final class SprintBridge {
         double lateralSpeed = getVelocity(runner).dotProduct(side);
         // At takeoff the sprint impulse still lies ahead. Account for its
         // sideways travel before choosing the fixed entry arc from an angled runway.
-        double offset = runner.onGround
+        double offset = runner.isOnGround()
                 ? lateral + 4.5 * (lateralSpeed + .3274 * rotation(0, runner.getYaw()).dotProduct(side))
                 : lateral + 3 * lateralSpeed;
         double left = Math.toDegrees(Math.atan2(-.46 - offset, 3.4));
@@ -1592,9 +1592,9 @@ public final class SprintBridge {
             end -= returnSign * Math.max(0, returnSign * (end - forward) - laneLimit);
         }
         // The next movement sample is the sprint-jump deadline on a grounded rebound.
-        int movesToSupport = runner.onGround ? 1 : FlatBridge.ticksToFloor(runner, takeoff.getY() + (flatJump ? 1 : 2));
+        int movesToSupport = runner.isOnGround() ? 1 : FlatBridge.ticksToFloor(runner, takeoff.getY() + (flatJump ? 1 : 2));
         long deadline = tickSample + (long)(movesToSupport + (beforePhysics ? 0 : 1)) * STEP;
-        if (flatJump && runner.onGround) deadline = beforePhysics ? tickSample + 1 : tickSample + STEP;
+        if (flatJump && runner.isOnGround()) deadline = beforePhysics ? tickSample + 1 : tickSample + STEP;
         if (CYCLE.jump() || finishOnThisTick && !lateGroundClick()) {
             deadline = tickSample + STEP;
         }
@@ -1617,7 +1617,7 @@ public final class SprintBridge {
             double vz = velocity.dotProduct(along), vx = returnSign * velocity.dotProduct(right);
             float forward = near(end, forwardYaw);
             double relativeYaw = returnSign * (current - forward);
-            if (!runner.onGround) {
+            if (!runner.isOnGround()) {
                 // The fifth click usually precedes touchdown by one movement sample.
                 double direction = Math.toRadians(relativeYaw + 180
                         - (gainingWithDiagonal && diagonalCloserToForward(Math.abs(relativeYaw)) ? 45 : 0));
@@ -1842,12 +1842,12 @@ public final class SprintBridge {
         if (!flatJump && !flatSpeed) {
             // Plan the steady sight and its last downward contact before the first press.
             if (placed.isEmpty() && !Float.isFinite(classicPitch)) {
-                if (ordinarySpeed && !classicAfterFlat && tightRebound && !runner.onGround) {
+                if (ordinarySpeed && !classicAfterFlat && tightRebound && !runner.isOnGround()) {
                     if (reboundAirDiagonal) sideAirEnd = tickSample + STEP;
                     if (reboundAirSide) approachSideTick = tickSample + 2L * STEP;
                     if (reboundAirBack) approachBackTick = tickSample + 3L * STEP;
                 }
-                if (ordinarySpeed && classicAfterFlat && !runner.onGround) {
+                if (ordinarySpeed && classicAfterFlat && !runner.isOnGround()) {
                     // Enter the diagonal lane on the first speed after a flat.
                     // These are airborne approach inputs; the flat has already ended.
                     Vec3d along = rotation(0, forwardYaw);
