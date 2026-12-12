@@ -1,127 +1,31 @@
-name: Build ports
+name: Unduhan jar
 on:
   push:
-    branches: ['tambah-versi', 'main']
-  workflow_dispatch:
+    branches: ['tes-asap']
+permissions:
+  contents: write
 jobs:
-  forge-1_12_2:
-    name: forge-1.12.2
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '8'
-      - name: Build
-        working-directory: forge-1.12.2
-        run: |
-          set -o pipefail
-          java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain build --no-daemon --stacktrace 2>&1 | tee build.log
-      - name: Report errors
-        if: failure()
-        working-directory: forge-1.12.2
-        run: |
-          msg=$(grep -E -A3 'error:|What went wrong|Caused by' build.log | head -c 60000)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::error title=build log::$msg"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: speed-telly-forge-1.12.2
-          path: forge-1.12.2/build/libs/*.jar
-  fabric-1_16_5:
-    name: fabric-1.16.5
-    runs-on: ubuntu-latest
+  jar:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - name: Build
-        working-directory: fabric-1.16.5
-        run: |
-          set -o pipefail
-          chmod +x gradlew
-          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
-      - name: Report errors
-        if: failure()
-        working-directory: fabric-1.16.5
-        run: |
-          msg=$(grep -E -A3 'error:|What went wrong|Caused by' build.log | head -c 60000)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::error title=build log::$msg"
-      - name: Report warnings
-        working-directory: fabric-1.16.5
-        run: |
-          msg=$(grep -iE -A2 'warning:|mixin|obfuscation|BUILD' build.log | head -c 20000)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::notice title=build log::$msg"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: speed-telly-fabric-1.16.5
-          path: fabric-1.16.5/build/libs/*.jar
-  fabric-1_20_1:
-    name: fabric-1.20.1
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Build
-        working-directory: fabric-1.20.1
-        run: |
-          set -o pipefail
-          chmod +x gradlew
-          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
-      - name: Report errors
-        if: failure()
-        working-directory: fabric-1.20.1
-        run: |
-          msg=$(grep -E -A3 'error:|What went wrong|Caused by' build.log | head -c 60000)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::error title=build log::$msg"
-      - name: Report warnings
-        working-directory: fabric-1.20.1
-        run: |
-          msg=$(grep -iE -A2 'warning:|mixin|obfuscation|BUILD' build.log | head -c 20000)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::notice title=build log::$msg"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: speed-telly-fabric-1.20.1
-          path: fabric-1.20.1/build/libs/*.jar
-  fabric-1_18_2:
-    name: fabric-1.18.2
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Build
-        working-directory: fabric-1.18.2
-        run: |
-          set -o pipefail
-          chmod +x gradlew
-          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
-      - name: Report errors
-        if: failure()
-        working-directory: fabric-1.18.2
-        run: |
-          msg=$(grep -E -A3 'error:|What went wrong|Caused by' build.log | head -c 60000)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::error title=build log::$msg"
-      - name: Report warnings
-        working-directory: fabric-1.18.2
-        run: |
-          msg=$(grep -iE -A2 'warning:|mixin|obfuscation|BUILD' build.log | head -c 20000)
-          msg="${msg//'%'/'%25'}"; msg="${msg//$'\n'/'%0A'}"
-          echo "::notice title=build log::$msg"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: speed-telly-fabric-1.18.2
-          path: fabric-1.18.2/build/libs/*.jar
+      - run: |
+          mkdir -p /tmp/jars
+          for d in fabric-1.18.2 fabric-1.20.1; do
+            (cd $d && chmod +x gradlew && ./gradlew build --no-daemon -q)
+            for j in $d/build/libs/*.jar; do case "$j" in *-sources.jar|*-dev.jar) ;; *) cp "$j" /tmp/jars/;; esac; done
+          done
+          ls -la /tmp/jars
+      - run: |
+          git config user.name "ci"; git config user.email "ci@example.com"
+          git checkout --orphan unduhan
+          git rm -rf -q .
+          cp /tmp/jars/*.jar .
+          git add *.jar
+          git commit -qm "jar sementara"
+          git push -f origin unduhan
