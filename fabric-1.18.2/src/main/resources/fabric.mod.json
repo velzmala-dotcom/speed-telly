@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "sprintbridge",
+  "version": "1.6.33",
+  "name": "Speed Telly Mod",
+  "authors": ["DanielAtias"],
+  "contributors": ["GriGlow (playtester)", "aliaggah (security guardian)"],
+  "license": "GPL-3.0-only",
+  "description": "Hold a key to run a timed sprint, jump and bridge sequence. Unofficial 1.18.2 port.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.sprintbridge.client.SpeedTellyFabric"] },
+  "mixins": ["sprintbridge.client.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.18.2",
+    "java": ">=17",
+    "fabric": "*"
+  }
+}

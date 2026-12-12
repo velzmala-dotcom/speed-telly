@@ -1,0 +1,35 @@
+plugins {
+    id 'fabric-loom' version '1.14.10'
+}
+version = '1.6.33'
+group = 'dev.sprintbridge'
+base { archivesName = 'speed-telly-mod-fabric1.18.2' }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.18.2'
+    mappings 'net.fabricmc:yarn:1.18.2+build.4:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.15.11'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.77.0+1.18.2'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+sourceSets {
+    core
+    main {
+        compileClasspath += core.output
+        runtimeClasspath += core.output
+    }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '500'
+}
+tasks.named('compileCoreJava') { options.release = 8 }
+tasks.named('compileJava') { options.release = 17 }
+tasks.named('jar') { from sourceSets.core.output }
+tasks.named('processResources') {
+    from([file('LICENSE'), file('NOTICE')]) { into 'META-INF' }
+}
