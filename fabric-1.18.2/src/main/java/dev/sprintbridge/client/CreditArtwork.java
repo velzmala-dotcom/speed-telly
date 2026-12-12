@@ -47,7 +47,7 @@ final class CreditArtwork {
             if (!verify(pixels)) return false;
             var image = new NativeImage(CreditPixels.WIDTH, CreditPixels.HEIGHT, false);
             for (int i = 0; i < pixels.length; i++) {
-                image.setPixelColor(i % CreditPixels.WIDTH, i / CreditPixels.WIDTH, (pixels[i] << 24) | 0xffffff);
+                image.setColor(i % CreditPixels.WIDTH, i / CreditPixels.WIDTH, (pixels[i] << 24) | 0xffffff);
             }
             var texture = new NativeImageBackedTexture(image);
             MinecraftClient.getInstance().getTextureManager().registerTexture(IMAGE, texture);
@@ -59,8 +59,9 @@ final class CreditArtwork {
     }
 
     private static void bind() {
-        MinecraftClient.getInstance().getTextureManager().bindTexture(IMAGE);
-        RenderSystem.color4f(1, 1, 1, 1);
+        RenderSystem.setShader(net.minecraft.client.render.GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, IMAGE);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
     }

@@ -17,10 +17,10 @@ final class ContributorScreen extends Screen {
     }
 
     @Override protected void init() {
-        addDrawableChild(new ButtonWidget(width / 2 - 65, height - 30, 130, 20, new TranslatableText("gui.back"), button -> onClose()));
+        addDrawableChild(new ButtonWidget(width / 2 - 65, height - 30, 130, 20, new TranslatableText("gui.back"), button -> close()));
     }
 
-    @Override public void onClose() { client.setScreen(parent); }
+    @Override public void close() { client.setScreen(parent); }
 
     @Override public void render(MatrixStack ctx, int mx, int my, float delta) {
         fill(ctx, 0, 0, width, height, 0xff101318);

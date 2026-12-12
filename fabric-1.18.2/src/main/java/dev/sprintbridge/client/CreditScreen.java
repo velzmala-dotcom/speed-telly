@@ -85,7 +85,7 @@ public final class CreditScreen extends Screen {
     @Override public boolean keyPressed(int key, int scancode, int modifiers) {
         if (returnAt == 0 && key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && hasShiftDown()) {
             active = null;
-            onClose();
+            close();
             return true;
         }
         return super.keyPressed(key, scancode, modifiers);
